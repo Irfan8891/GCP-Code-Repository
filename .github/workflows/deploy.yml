@@ -1,0 +1,43 @@
+name: Deploy GCP Airflow DAG & SQL
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Authenticate to GCP using Workload Identity Federation
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          # Set these secrets in the repository settings:
+          # WORKLOAD_IDENTITY_PROVIDER -> projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER
+          # SERVICE_ACCOUNT_EMAIL -> my-service-account@my-project.iam.gserviceaccount.com
+          workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.SERVICE_ACCOUNT_EMAIL }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+      # 1. Deploy/Run the BigQuery Stored Procedure
+      - name: Deploy Stored Procedure
+        run: |
+          bq query --use_legacy_sql=false < sql/sp_process_data.sql
+
+      # 2. Upload DAGs to Cloud Composer GCS Bucket
+      - name: Deploy Airflow DAGs to Composer
+        run: |
+          # Use a repository secret `GCS_BUCKET` containing the bucket name, e.g. "us-central1-demo-airflow-da-b3d1503b-bucket"
+          gsutil -m cp -r dags/* gs://${{ secrets.GCS_BUCKET }}/dags/
