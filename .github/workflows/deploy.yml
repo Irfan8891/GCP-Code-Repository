@@ -24,12 +24,12 @@ jobs:
           # WORKLOAD_IDENTITY_PROVIDER -> projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER
           # SERVICE_ACCOUNT_EMAIL -> my-service-account@my-project.iam.gserviceaccount.com
           workload_identity_provider: ${{ secrets.WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.SERVICE_ACCOUNT_EMAIL }}
+          service_account: "725504742552-compute@developer.gserviceaccount.com"
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
         with:
-          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          project_id: "able-tide-393218"
 
       # 1. Deploy/Run the BigQuery Stored Procedure
       - name: Deploy Stored Procedure
