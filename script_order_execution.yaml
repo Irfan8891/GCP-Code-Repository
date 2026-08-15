@@ -1,0 +1,14 @@
+type: BigQuery
+order:
+- deploy:
+    comment: null
+    metadata: null
+    skip: false
+    jobs:
+    - name: invoice
+      tags:
+        appcode: uddi
+        bodname: invoice
+        domainname: acct
+      files:
+       - Invoice/scripts/sql/SP_XML_INVOICE_CORRIGO_OS_Paid_FL1.sql
