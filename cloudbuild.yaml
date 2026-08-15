@@ -14,7 +14,7 @@ steps:
     args:
       - '-c'
       - |
-        gsutil -m rsync -r -d dags/ gs://us-central1-demo-airflow-da-b3d1503b-bucket/dags/
+        gsutil -m rsync -r -d dags/ gs://$_GCS_BUCKET/dags/
 
   # Fix: Specify logging behavior required for user-specified service accounts
 options:
