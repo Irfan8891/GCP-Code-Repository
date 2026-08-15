@@ -22,3 +22,7 @@ steps:
       - '-c'
       - |
         gsutil -m rsync -r -d dags/ gs://us-central1-demo-airflow-da-b3d1503b-bucket/dags/
+
+  # Fix: Specify logging behavior required for user-specified service accounts
+options:
+  logging: CLOUD_LOGGING_ONLY
