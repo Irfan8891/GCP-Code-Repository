@@ -11,4 +11,4 @@ order:
         bodname: invoice
         domainname: acct
       files:
-       - Invoice/scripts/sql/SP_XML_INVOICE_CORRIGO_OS_Paid_FL1.sql
+       - sql/sp_process_data.sql
