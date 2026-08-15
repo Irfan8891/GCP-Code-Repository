@@ -1,19 +1,12 @@
 steps:
-  # 1. Execute SQL DDL scripts (e.g., against Cloud SQL Postgres/MySQL or BigQuery)
-  # Replace database flags/arguments based on your actual GCP database service
+  # 1. Deploy the BigQuery stored procedure SQL file
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'bash'
     args:
       - '-c'
       - |
-        for file in sql/*.sql; do
-          echo "Executing $file..."
-          # Example for BigQuery:
-          # bq query --use_legacy_sql=false < "$file"
-          
-          # Example for Cloud SQL (PostgreSQL):
-          # gcloud sql connect YOUR_INSTANCE_ID --user=postgres --database=YOUR_DB < "$file"
-        done
+        echo "Deploying BigQuery stored procedure from sql/sp_process_data.sql..."
+        bq query --use_legacy_sql=false < sql/sp_process_data.sql
 
   # 2. Sync DAG files to your Cloud Composer DAGs bucket
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
