@@ -1,26 +1,24 @@
 steps:
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - build
-      - -t
-      - us-central1-docker.pkg.dev/able-tide-393218/my-repo/my-service:latest
-      - .
-
-  - name: 'gcr.io/cloud-builders/docker'
-    args:
-      - push
-      - us-central1-docker.pkg.dev/able-tide-393218/my-repo/my-service:latest
-
+  # 1. Execute SQL DDL scripts (e.g., against Cloud SQL Postgres/MySQL or BigQuery)
+  # Replace database flags/arguments based on your actual GCP database service
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: gcloud
+    entrypoint: 'bash'
     args:
-      - run
-      - deploy
-      - my-service
-      - --image
-      - us-central1-docker.pkg.dev/able-tide-393218/my-repo/my-service:latest
-      - --region
-      - us-central1
-      - --platform
-      - managed
-      - --allow-unauthenticated
+      - '-c'
+      - |
+        for file in sql/*.sql; do
+          echo "Executing $file..."
+          # Example for BigQuery:
+          # bq query --use_legacy_sql=false < "$file"
+          
+          # Example for Cloud SQL (PostgreSQL):
+          # gcloud sql connect YOUR_INSTANCE_ID --user=postgres --database=YOUR_DB < "$file"
+        done
+
+  # 2. Sync DAG files to your Cloud Composer DAGs bucket
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gsutil -m rsync -r -d dags/ gs://us-central1-demo-airflow-da-b3d1503b-bucket/dags/
