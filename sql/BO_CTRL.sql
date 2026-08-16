@@ -18,5 +18,5 @@ CREATE TABLE IF NOT EXISTS `able-tide-393218.demo_dataset.BO_CTRL_OMDIST`
 PARTITION BY RANGE_BUCKET(PROCESS_TYPE, GENERATE_ARRAY(0, 2, 1))
 CLUSTER BY CORP, DIV, DIST, DIST_NAME
 OPTIONS(
-  description="Control table for OMDIST data processing"
+  description="Control table for OMDIST data processing   "
 );
