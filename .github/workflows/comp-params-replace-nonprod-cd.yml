@@ -1,0 +1,70 @@
+name: comp-params-replace-nonprod-cd
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Select the environment'
+        type: choice
+        required: true
+        options:
+          - dev
+          - qa
+          - uat1
+          - uat2
+          - uat3
+          - uat4
+      artifact_name:
+        type: string
+        description: artifact name without file extension
+        required: true
+
+jobs:
+  Extract_branch: 
+    uses: albertsons/esgh-central-workflow-aks/.github/workflows/extractbranch.yml@v2
+  Copy_dags_to_dev_bucket:
+    needs: [Extract_branch]
+    if: success() && github.event.inputs.environment == 'dev'
+    uses: albertsons/esgh-central-workflow-gcp/.github/workflows/comp-params-replace-nonprod-cd.yml@v2
+    with:
+      app_code: udco
+      app_repo_name: udco-acct
+      composer_env: ${{ inputs.environment }}
+      zip_file_name: ${{ inputs.artifact_name }}
+      Cloud_SDK_Project_Id: gcp-abs-uddi-comp-dev-prj-01
+      Service_Account_Email: uddi-nonprod-sa-01@gcp-abs-uddi-comp-dev-prj-01.iam.gserviceaccount.com
+      GS_URL: gs://us-west2-gcp-abs-uddi-dev-c-5edbe933-bucket/dags/acct
+    secrets:
+      ARTI_PASS: ${{ secrets.ARTI_PASS }}
+      Credentials_Json : ${{ secrets.GCP_UDDI_COMP_NONPROD_SA_01 }}
+  Copy_dags_to_qa_bucket:
+    needs: [Extract_branch]
+    if: success() && github.event.inputs.environment == 'qa'
+    uses: albertsons/esgh-central-workflow-gcp/.github/workflows/comp-params-replace-nonprod-cd.yml@v2
+    with:
+      app_code: udco
+      app_repo_name: udco-acct
+      composer_env: ${{ inputs.environment }}
+      zip_file_name: ${{ inputs.artifact_name }}
+      Cloud_SDK_Project_Id: gcp-abs-uddi-comp-qa-prj-01
+      Service_Account_Email: uddi-qa-sa-01@gcp-abs-uddi-comp-qa-prj-01.iam.gserviceaccount.com
+      GS_URL: gs://us-west2-gcp-abs-uddi-qa-co-63dc80b0-bucket/dags/acct
+      artifact_directory_name: AlbertsonsRelease
+    secrets:
+      ARTI_PASS: ${{ secrets.ARTI_PASS }}
+      Credentials_Json : ${{ secrets.GCP_UDDI_COMP_QA_SA_01 }}
+  Copy_dags_to_UAT_bucket:
+    needs: [Extract_branch]
+    if: success() && github.event.inputs.environment == 'uat1' || github.event.inputs.environment == 'uat2' || github.event.inputs.environment == 'uat3' || github.event.inputs.environment == 'uat4'
+    uses: albertsons/esgh-central-workflow-gcp/.github/workflows/comp-params-replace-nonprod-cd.yml@v2
+    with:
+      app_code: udco
+      app_repo_name: udco-acct
+      composer_env: ${{ inputs.environment }}
+      zip_file_name: ${{ inputs.artifact_name }}
+      Cloud_SDK_Project_Id: gcp-abs-uddi-comp-qa-prj-01
+      Service_Account_Email: uddi-qa-sa-01@gcp-abs-uddi-comp-qa-prj-01.iam.gserviceaccount.com
+      GS_URL: gs://us-west2-gcp-abs-uddi-qa-co-63dc80b0-bucket/dags/acct
+      artifact_directory_name: AlbertsonsRelease
+    secrets:
+      ARTI_PASS: ${{ secrets.ARTI_PASS }}
+      Credentials_Json : ${{ secrets.GCP_UDDI_COMP_QA_SA_01 }}
