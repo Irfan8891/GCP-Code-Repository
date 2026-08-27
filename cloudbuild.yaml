@@ -5,8 +5,9 @@ steps:
     args:
       - '-c'
       - |
-        echo "Deploying BigQuery stored procedure from sql/sp_process_data.sql..."
-        bq query --use_legacy_sql=false < sql/sp_process_data.sql
+        echo "Deploying BigQuery stored procedure & DDL statment from scripts file..."
+        bq query --use_legacy_sql=false < scripts/sql/sp_process_data.sql
+        bq query --use_legacy_sql=false < scripts/ddl/BO_CTRL.sql
 
   # 2. Sync DAG files to your Cloud Composer DAGs bucket
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
@@ -14,7 +15,7 @@ steps:
     args:
       - '-c'
       - |
-        gsutil -m rsync -r -d dags/ gs://$_GCS_BUCKET/dags/
+        gsutil -m rsync -r -d dag/ gs://${{ secrets.GCS_BUCKET }}/dags/
 
   # Fix: Specify logging behavior required for user-specified service accounts
 options:
