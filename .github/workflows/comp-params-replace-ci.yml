@@ -1,0 +1,28 @@
+name: comp-params-replace-ci
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: 'Enter the folder to execute'
+        required: true
+      create_prod_artifact:
+        type: boolean
+        description: 'create_prod_artifact. Only valid for rel- branches'
+        required: true
+        default: 'false'
+  
+jobs:
+  Extract_branch: 
+    uses: albertsons/esgh-central-workflow-aks/.github/workflows/extractbranch.yml@v2
+  call-ci-workflow:
+    needs: [Extract_branch]
+    uses: albertsons/esgh-central-workflow-gcp/.github/workflows/comp-params-replace-ci.yml@v2
+    with:
+      branch_name: ${{ needs.Extract_branch.outputs.branch_name }}
+      app_repo_name: "udco-acct"
+      app_code: "udco"
+      artifact_version_number: ${{ vars.DDOPS_ARTI_VERSION }}
+      folder: ${{ inputs.folder }}
+      create_prod_artifact: ${{ inputs.create_prod_artifact }}
+    secrets:
+      ARTI_PASS: ${{ secrets.ARTI_PASS }}

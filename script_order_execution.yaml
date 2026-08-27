@@ -1,0 +1,14 @@
+type: BigQuery
+order:
+- deploy:
+    comment: null
+    metadata: null
+    skip: false
+    jobs:
+    - name: invoice
+      tags:
+        appcode: uddi
+        bodname: invoice
+        domainname: acct
+      files:
+       - sql/BO_CTRL.sql
